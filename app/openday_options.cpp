@@ -23,9 +23,9 @@ constexpr ui::Rect kContent{14, 41, 373, 289};    // the box over the options' c
 // QUIT ends and BACK starts here; the OPENDAY button is centred between them.
 constexpr int kQuitRight = 250, kBackLeft = 336, kButtonY = 340, kButtonH = 17;
 
-enum class Section { Camera, Display };
-constexpr const char* kSectionNames[] = {"CAMERA", "DISPLAY"};
-constexpr int kSections = 2;
+enum class Section { Camera, Display, Controls };
+constexpr const char* kSectionNames[] = {"CAMERA", "DISPLAY", "CONTROLS"};
+constexpr int kSections = 3;
 
 struct Option {
     Section section;
@@ -45,6 +45,7 @@ constexpr Option kOptions[] = {
     {Section::Display, &Settings::resizableWindow, "Resizable window", "The map screens grow with the window."},
     {Section::Display, &Settings::sharpText, "Sharp text", "Text is drawn smooth at the window's resolution."},
     {Section::Display, &Settings::hdInterface, "HD interface", "Buttons and panels redrawn in high resolution (Real-ESRGAN)."},
+    {Section::Controls, &Settings::gamepad, "Game controller", "The left stick moves the pointer, A and B click, the right stick scrolls."},
 };
 
 // Fonts for re-lettering the art: bold capitals, like the captions drawn

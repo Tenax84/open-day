@@ -61,6 +61,7 @@
 
 #include "app/app.hpp"
 #include "app/debug_tools.hpp"
+#include "app/gamepad.hpp"
 #include "app/hd_interface.hpp"
 #include "app/hd_pack.hpp"
 #include "app/hd_pack_auto.hpp"
@@ -105,6 +106,7 @@ void loadSettings(app::Settings& s, const app::setup::Config& c) {
     s.resizableWindow = c.getInt("resizable_window", s.resizableWindow) != 0;
     s.sharpText = c.getInt("sharp_text", s.sharpText) != 0;
     s.hdInterface = c.getInt("hd_interface", s.hdInterface) != 0;
+    s.gamepad = c.getInt("gamepad", s.gamepad) != 0;
     s.checkUpdates = c.getInt("check_updates", s.checkUpdates) != 0;
     s.updateDeclined = c.get("update_declined");
 }
@@ -129,6 +131,7 @@ void storeSettings(const app::Settings& s, app::setup::Config& c, bool mute) {
     c.setInt("resizable_window", s.resizableWindow);
     c.setInt("sharp_text", s.sharpText);
     c.setInt("hd_interface", s.hdInterface);
+    c.setInt("gamepad", s.gamepad);
     c.setInt("check_updates", s.checkUpdates);
     c.set("update_declined", s.updateDeclined);
 }
@@ -290,6 +293,11 @@ int run(app::GameData& data, app::setup::Config* config, int scale, bool intro, 
             ly = static_cast<int>((y * pixelRatio - oy) / k);
         };
 
+        // Game controllers (not in the test mode): the left stick moves the
+        // pointer, the buttons click and press keys.
+        std::unique_ptr<app::GamepadInput> gamepad;
+        if (!scripted) gamepad = std::make_unique<app::GamepadInput>(app, window, toLogical);
+
         // One frame: advance the game by the time elapsed, draw, present.
         // Called by the main loop, and also while the window border is being
         // dragged: Windows and macOS run a modal loop then, and the main loop
@@ -439,6 +447,7 @@ int run(app::GameData& data, app::setup::Config* config, int scale, bool intro, 
                 e.shift = (mods & SDL_KMOD_SHIFT) != 0;
                 e.ctrl = (mods & SDL_KMOD_CTRL) != 0;
                 bool send = true;
+                if (gamepad) gamepad->event(ev); // its own events fall to `default` below
                 switch (ev.type) {
                 case SDL_EVENT_QUIT: app.quit(); send = false; break;
                 case SDL_EVENT_MOUSE_MOTION:
@@ -486,6 +495,10 @@ int run(app::GameData& data, app::setup::Config* config, int scale, bool intro, 
             const Uint64 now = SDL_GetTicks();
             const int elapsed = static_cast<int>(std::min<Uint64>(now - scriptLast, 250));
             scriptLast = now;
+            if (gamepad) {
+                gamepad->update(elapsed);
+                if (app.quitting()) break;
+            }
             // Scripted input: one step per frame, waits in milliseconds.
             if (scripted) {
                 if (waitMs > 0) {
@@ -595,7 +608,7 @@ int main(int argc, char** argv) {
     }
     // Message boxes and dialogs only for a real session, not in the test mode.
     const bool interactive = script.empty() && shot.empty();
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
         std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         return 1;
     }

@@ -11,6 +11,7 @@ add_executable(openday
     debug_tools.cpp
     encyclopedia_screen.cpp
     game.cpp
+    gamepad.cpp
     gog_download.cpp
     hd_interface.cpp
     hd_pack.cpp

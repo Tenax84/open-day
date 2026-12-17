@@ -400,7 +400,7 @@ same panel (648):
 - The controls of the options are covered by one black box (14, 41,
   373×289) made from the CD player's box (167, 67, 220×225): the 3-pixel
   edges and corners are kept, the rest is repeated.
-- Inside: the section headings side by side ("CAMERA", "DISPLAY", bold
+- Inside: the section headings side by side ("CAMERA", "DISPLAY", "CONTROLS", bold
   12 px, 2 px letter spacing), each centred in an equal share of
   (box.x + 16, box.y + 10, box.w − 32, 16); the chosen section's heading is
   in the title's colour, the other grey. A click on a heading or `Tab`
@@ -425,6 +425,46 @@ same panel (648):
 | Resizable window | Display | `resizable_window` | on | the map screens are laid out for the window's size (below) |
 | Sharp text | Display | `sharp_text` | on | the text is drawn anti-aliased at the window's resolution (below) |
 | HD interface | Display | `hd_interface` | on | the interface art is drawn again from high-resolution versions (below) |
+| Game controller | Controls | `gamepad` | on | a gamepad drives the pointer and stands in for keys (below) |
+
+#### Game controller
+
+The original is played with the mouse and the keyboard only. OpenDay lets a
+game controller (any gamepad SDL knows: Xbox, PlayStation, Switch Pro,
+Steam Deck and the like; several at once add up) play the whole game by
+standing in for them: the left stick moves the **mouse pointer** itself
+(the system pointer is moved, so the hover marks, tile cursors and tool
+tips work as with the mouse, and the mouse can take over at any moment),
+the face buttons press the mouse buttons where the pointer is, and the other
+buttons press keys of the keyboard, so every screen understands them
+without changes of its own. The buttons are named by position (south =
+A on Xbox, Cross on PlayStation, B on Nintendo).
+
+| Control | Acts as | Effect in a battle |
+|---|---|---|
+| Left stick | the mouse pointer | full deflection crosses the window's width in 1.25 s; the response is the square of the deflection beyond a 24 % dead zone |
+| Left trigger (held) | slower pointer (×0.3) | precise aiming |
+| Right trigger (held) | faster pointer (×2) | |
+| South (A) | left mouse button (pressed and released with the button) | select, move, fire, buttons; held: dragging |
+| East (B) | right mouse button | info card while held, dragging the map |
+| West (X) | `Esc` | leaves fire mode, closes dialogs, *Back* |
+| North (Y) | `F` | fire mode |
+| Left / right shoulder | `P` / `Space` | previous / next unit |
+| Start | `F2` | the in-game menu |
+| Back / View / Select | `F4` | the map screen |
+| Left stick press | `F6` | *Center* |
+| Right stick press | `F5` | *Goal* |
+| D-pad | arrow keys, repeated while held (first after 350 ms, then every 80 ms) | scrolls the map a tile at a time |
+| Right stick | scrolls the map view | glides like the smooth edge scrolling: 10 / 20 / 40 tiles per second at full deflection by the scroll speed setting (same dead zone and curve); on screens without a map the vertical deflection turns the mouse wheel (up to 12 steps per second) |
+
+The right stick scrolls the battle views and the city screen; it does
+nothing under a battle dialog or while the map is dragged with the right
+button. The controller acts only while the game's window has the input
+focus; buttons held when the focus goes, the controller is unplugged or the
+option is switched off are released. Controllers can be plugged in and out
+at any time. Not in the scripted test mode, nor in the setup window of the
+first start. Known limit: on Linux under Wayland the system pointer cannot be
+moved by a program, so the pointer may not follow the stick there.
 
 #### Full screen
 

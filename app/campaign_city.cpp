@@ -378,6 +378,15 @@ private:
         clampCamera();
     }
 
+    // The game controller's right stick (interface.md, "Game controller").
+    bool scrollView(float dx, float dy) override {
+        if (drag_.dragging() || minimapDrag_) return true;
+        camX_ += dx;
+        camY_ += dy;
+        clampCamera();
+        return true;
+    }
+
     void edgeScroll(int ms) {
         if (mouseX_ < 0 || app_.top() != this || drag_.dragging() || minimapDrag_) return;
         const int dx = mouseX_ < 5 ? -1 : mouseX_ >= width_ - 5 ? 1 : 0;

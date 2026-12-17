@@ -623,6 +623,17 @@ private:
         }
     }
 
+    // The game controller's right stick (interface.md, "Game controller"):
+    // the view glides like the smooth edge scrolling; not under a dialog or
+    // while the map is dragged.
+    bool scrollView(float dx, float dy) override {
+        if (dialog_ != Dialog::None || drag_.dragging() || minimapDrag_) return true;
+        camX_ += dx;
+        camY_ += dy;
+        clampCamera();
+        return true;
+    }
+
     // Edge scrolling, when switched on: within 5 px of the screen edges, pixel
     // by pixel or by tiles (3.6).
     void edgeScroll(int ms) {

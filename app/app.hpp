@@ -90,6 +90,12 @@ public:
     // screen.
     virtual bool resizable() const { return false; }
     virtual void resize(int w, int h) { (void)w, (void)h; }
+    // Scrolls the map view by (dx, dy) logical pixels (the game controller's
+    // right stick, app/gamepad.hpp); false: the screen has no map view.
+    virtual bool scrollView(float dx, float dy) {
+        (void)dx, (void)dy;
+        return false;
+    }
 
 protected:
     App& app_;
@@ -115,6 +121,7 @@ struct Settings {
     bool resizableWindow = true;  // the map screens grow with the window
     bool sharpText = true;        // text drawn anew at the window's resolution
     bool hdInterface = true;      // the interface art drawn again in high resolution
+    bool gamepad = true;          // a game controller drives the pointer (app/gamepad.hpp)
     bool checkUpdates = true;   // ask GitHub for a newer release on start
     std::string updateDeclined; // a release the user said "No" to (not offered again)
 };
